@@ -1,0 +1,55 @@
+name: Build AromaMix AAB
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Create Capacitor Android Project
+        run: |
+          mkdir www
+          cp index.html www/index.html
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "AromaMix" "com.naturalofworld.aromamix" --web-dir www
+          npx cap add android
+
+      - name: Configure Orientation and Fullscreen
+        run: |
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/g' android/app/src/main/AndroidManifest.xml
+
+      - name: Generate Signing Keystore (JKS)
+        run: |
+          keytool -genkey -v -keystore aromamix-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias aromamix -storepass AromaMix2026 -keypass AromaMix2026 -dname "CN=AromaMix, OU=Games, O=NaturalOfWorld, L=Khanpur, ST=Punjab, C=PK"
+
+      - name: Build Signed Release AAB
+        run: |
+          cd android
+          ./gradlew bundleRelease
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore ../aromamix-release.jks -storepass AromaMix2026 -keypass AromaMix2026 app/build/outputs/bundle/release/app-release.aab aromamix
+
+      - name: Upload AAB and Keystore
+        uses: actions/upload-artifact@v4
+        with:
+          name: AromaMix-PlayStore-Files
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            aromamix-release.jks
