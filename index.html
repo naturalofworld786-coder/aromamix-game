@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AromaMix - Royal Perfume Color Sort</title>
+  <style>
+    :root {
+      --bg-dark: #160a24;
+      --bg-mid: #27113d;
+      --gold: #e5b85c;
+      --gold-light: #ffe094;
+      --gold-dark: #9e7326;
+      --glass-border: rgba(255, 224, 148, 0.55);
+      --panel-bg: rgba(25, 11, 41, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 50% 35%, rgba(114, 46, 168, 0.35) 0%, rgba(22, 10, 36, 0.95) 75%),
+        repeating-linear-gradient(45deg, rgba(229, 184, 92, 0.04) 0px, rgba(229, 184, 92, 0.04) 1px, transparent 1px, transparent 36px),
+        repeating-linear-gradient(-45deg, rgba(229, 184, 92, 0.04) 0px, rgba(229, 184, 92, 0.04) 1px, transparent 1px, transparent 36px);
+      color: #fff;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: calc(14px + env(safe-area-inset-top)) 8px calc(18px + env(safe-area-inset-bottom));
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .sparkle {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatSparkle 4.5s infinite ease-in-out;
+      opacity: 0.75;
+    }
+    .sparkle.diamond {
+      border-radius: 0;
+      clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
+    }
+    @keyframes floatSparkle {
+      0%, 100% { transform: translateY(0) scale(0.7) rotate(0deg); opacity: 0.35; }
+      50% { transform: translateY(-18px) scale(1.25) rotate(25deg); opacity: 1; }
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 460px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--gold-dark);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,224,148,0.2);
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease, border-color 0.2s;
+    }
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+    .icon-btn svg {
+      width: 21px;
+      height: 21px;
+      stroke: var(--gold-light);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    @keyframes spinOnce {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-360deg); }
+    }
+    .spin-anim svg {
+      animation: spinOnce 0.4s ease;
+    }
+
+    .badge {
+      position: absolute;
+      bottom: -5px;
+      right: -4px;
+      background: #e11d48;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 10px;
+      border: 1px solid #fff;
+    }
+    .badge.free {
+      background: #10b981;
+      font-size: 9px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-center {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .brand-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      background: linear-gradient(180deg, #fff3c4 0%, #e5b85c 55%, #b38024 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.7));
+    }
+
+    .level-selector-row {
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-lvl-btn {
+      width: 26px;
+      height: 24px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--gold-dark);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .nav-lvl-btn:active {
+      transform: scale(0.9);
+    }
+    .nav-lvl-btn.disabled {
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .level-pill {
+      background: var(--panel-bg);
+      border: 1px solid var(--gold-dark);
+      padding: 3px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+
+    .sub-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+    }
+
+    .pill-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--gold-dark);
+      border-radius: 20px;
+      padding: 5px 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+
+    .coin-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff099, #d99b26);
+      border: 1px solid #fff3c4;
+      display: inline-block;
+    }
+
+    .rank-label {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: rgba(255, 224, 148, 0.75);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .atelier-btn {
+      cursor: pointer;
+      color: var(--gold-light);
+    }
+
+    .arena {
+      flex: 1;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+      padding: 8px 0;
+      overflow-y: auto;
+    }
+
+    .bottles-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 16px 13px;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+
+    /* Exact 6-Column Layout for Level 15-24 (2 Rows = 12 Bottles) & Level 25-100 (3 Rows = 18 Bottles) */
+    .bottles-grid.grid-6-col {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      justify-items: center;
+      align-items: center;
+      gap: 18px 3px;
+      width: 100%;
+      max-width: 440px;
+      padding: 0 2px;
+    }
+
+    .bottles-grid.grid-6-col.rows-3 {
+      gap: 10px 3px;
+    }
+
+    .bottle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    .bottle-wrap.selected {
+      transform: translateY(-18px) scale(1.04);
+    }
+
+    .bottles-grid.rows-3 .bottle-wrap.selected {
+      transform: translateY(-12px) scale(1.04);
+    }
+
+    .bottle-wrap.completed .bottle-body {
+      box-shadow: 0 0 22px rgba(255, 224, 148, 0.75), inset 0 0 12px rgba(255,255,255,0.4);
+      border-color: var(--gold-light);
+    }
+
+    .bottle-cap {
+      width: 22px;
+      height: 8px;
+      background: linear-gradient(90deg, #9e7326, #ffe094, #b38024);
+      border-radius: 3px 3px 1px 1px;
+      border: 1px solid #5c3f0d;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 3;
+    }
+
+    .bottle-wrap.selected .bottle-cap {
+      transform: translateY(-10px) rotate(-18deg);
+      opacity: 0.85;
+    }
+
+    .bottle-neck {
+      width: 16px;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border-left: 1.5px solid var(--glass-border);
+      border-right: 1.5px solid var(--glass-border);
+    }
+
+    .bottle-body {
+      width: 56px;
+      height: 152px;
+      border-radius: 18px 18px 14px 14px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.03) 50%, rgba(255,255,255,0.1) 100%);
+      border: 2px solid var(--glass-border);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.45), inset 0 0 10px rgba(255,255,255,0.12);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column-reverse;
+      padding: 3px;
+      gap: 1px;
+    }
+
+    /* Original Soft Glass Shine Reflection (Locked Base Style) */
+    .bottle-body::after {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 7px;
+      width: 6px;
+      height: 82%;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0.05) 100%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .bottle-base {
+      width: 48px;
+      height: 7px;
+      background: linear-gradient(90deg, #9e7326, #ffe094, #9e7326);
+      border-radius: 2px 2px 6px 6px;
+      margin-top: -1px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    }
+
+    .liquid-layer {
+      width: 100%;
+      border-radius: 3px;
+      position: relative;
+      transition: all 0.25s ease;
+      animation: pourIn 0.28s ease-out;
+    }
+
+    .liquid-layer:first-child {
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+
+    .liquid-layer:last-child::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 50%;
+    }
+
+    @keyframes pourIn {
+      from { transform: scaleY(0.2); opacity: 0.5; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    .bottles-grid.compact .bottle-body {
+      width: 48px;
+      height: 138px;
+    }
+    .bottles-grid.compact .bottle-base {
+      width: 40px;
+    }
+
+    /* Taller height when 5 or 6 colors are inside each bottle */
+    .bottles-grid.cap-5 .bottle-body {
+      height: 162px;
+    }
+    .bottles-grid.compact.cap-5 .bottle-body {
+      height: 152px;
+    }
+
+    .bottles-grid.cap-6 .bottle-body {
+      height: 174px;
+    }
+    .bottles-grid.compact.cap-6 .bottle-body {
+      height: 164px;
+    }
+
+    /* Clean fit for 6-column 2-row layout (Level 15-24: 12 bottles) */
+    .bottles-grid.grid-6-col .bottle-body {
+      width: 42px;
+      height: 158px;
+      border-radius: 14px 14px 11px 11px;
+    }
+    .bottles-grid.grid-6-col .bottle-base {
+      width: 34px;
+      height: 6px;
+    }
+    .bottles-grid.grid-6-col .bottle-cap {
+      width: 18px;
+      height: 7px;
+    }
+    .bottles-grid.grid-6-col .bottle-neck {
+      width: 13px;
+      height: 6px;
+    }
+    .bottles-grid.grid-6-col .bottle-body::after {
+      width: 4px;
+      left: 5px;
+    }
+
+    /* Balanced height for 6-column 3-row layout (Level 25-100: 18 bottles) */
+    .bottles-grid.grid-6-col.rows-3 .bottle-body {
+      width: 41px;
+      height: 124px;
+      border-radius: 13px 13px 10px 10px;
+      padding: 2px;
+    }
+    .bottles-grid.grid-6-col.rows-3 .bottle-base {
+      width: 33px;
+      height: 5px;
+    }
+    .bottles-grid.grid-6-col.rows-3 .bottle-cap {
+      width: 17px;
+      height: 6px;
+    }
+    .bottles-grid.grid-6-col.rows-3 .bottle-neck {
+      width: 12px;
+      height: 5px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(25, 11, 41, 0.94);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 30;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    }
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 4, 18, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: linear-gradient(180deg, #2d1347 0%, #190929 100%);
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 25px rgba(229, 184, 92, 0.25);
+      animation: popModal 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popModal {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title {
+      font-family: Georgia, serif;
+      font-size: 24px;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .modal-sub {
+      font-size: 14px;
+      color: #e2d4f0;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .reward-box {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid var(--gold-dark);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold-light);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .level-grid-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px 2px;
+      margin-bottom: 16px;
+    }
+
+    .lvl-cell {
+      padding: 9px 0;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid var(--gold-dark);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--gold-light);
+      cursor: pointer;
+    }
+    .lvl-cell.current {
+      background: linear-gradient(180deg, #ffe094, #d99b26);
+      color: #240d02;
+      border-color: #fff;
+    }
+    .lvl-cell.locked {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ffe094 0%, #d99b26 100%);
+      color: #240d02;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(217, 155, 38, 0.4);
+    }
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sparkles" id="sparkles"></div>
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <div class="top-bar">
+    <div class="header-row">
+      <div class="btn-group">
+        <button class="icon-btn" id="soundBtn" title="Toggle Sound">
+          <svg id="soundIcon" viewBox="0 0 24 24">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="restartBtn" title="Refresh to Level 1">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="brand-center">
+        <div class="brand-title">AROMAMIX</div>
+        <div class="level-selector-row">
+          <button class="nav-lvl-btn" id="prevLvlBtn" title="Previous Level">◀</button>
+          <div class="level-pill" id="levelDisplay">LEVEL 1 / 100</div>
+          <button class="nav-lvl-btn" id="fwdLvlBtn" title="Next Unlocked Level">▶</button>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button class="icon-btn" id="undoBtn" title="Undo Move">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 14 4 9l5-5"></path>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"></path>
+          </svg>
+          <span class="badge" id="undoBadge">5</span>
+        </button>
+        <button class="icon-btn" id="addBottleBtn" title="Add Extra Bottle">
+          <svg viewBox="0 0 24 24">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span class="badge free" id="addBadge">FREE</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sub-row">
+      <div class="pill-box">
+        <span class="coin-icon"></span>
+        <span id="coinDisplay">100</span>
+      </div>
+      <div class="rank-label" id="rankDisplay">APPRENTICE NOTE</div>
+      <div class="pill-box atelier-btn" id="atelierBtn">
+        <span>🏺 Atelier</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="arena">
+    <div class="bottles-grid" id="bottlesGrid"></div>
+  </div>
+
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-card">
+      <div class="modal-title" id="winTitle">Royal Blend Complete!</div>
+      <div class="modal-sub" id="winSubText">Exquisite fragrance crafted with pure harmony.</div>
+      <div class="reward-box">
+        <span class="coin-icon"></span>
+        <span id="winRewardText">+100 Royal Coins</span>
+      </div>
+      <button class="primary-btn" id="nextLevelBtn">NEXT LEVEL</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="levelPickerModal">
+    <div class="modal-card">
+      <div class="modal-title">Select Level</div>
+      <div class="modal-sub">Jump to any unlocked level (1 to <span id="maxUnlockedTxt">1</span>).</div>
+      <div class="level-grid-picker" id="levelGridPicker"></div>
+      <button class="primary-btn" id="closePickerBtn">CLOSE</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="atelierModal">
+    <div class="modal-card">
+      <div class="modal-title">Royal Atelier</div>
+      <div class="modal-sub">
+        Craft pure perfume decanters to advance your Master Perfumer rank.<br><br>
+        <strong>Current Rank:</strong> <span id="modalRank">Apprentice Note</span><br>
+        <strong>Highest Unlocked:</strong> <span id="modalSolved">1 / 100</span><br>
+        <strong>Colors per Bottle:</strong> <span id="modalCap">4</span>
+      </div>
+      <button class="primary-btn" id="closeAtelierBtn">CONTINUE CRAFTING</button>
+    </div>
+  </div>
+
+  <script>
+    const OILS = [
+      { id: 'amber',     bg: 'linear-gradient(180deg, #ffcf4d 0%, #d9820b 100%)' },
+      { id: 'rose',      bg: 'linear-gradient(180deg, #ff2a7a 0%, #9d0b40 100%)' },
+      { id: 'emerald',   bg: 'linear-gradient(180deg, #10b981 0%, #065f46 100%)' },
+      { id: 'navy_blue', bg: 'linear-gradient(180deg, #1d4ed8 0%, #0f172a 100%)' },
+      { id: 'violet',    bg: 'linear-gradient(180deg, #a855f7 0%, #581c87 100%)' },
+      { id: 'black',     bg: 'linear-gradient(180deg, #334155 0%, #020617 100%)' },
+      { id: 'ice_cyan',  bg: 'linear-gradient(180deg, #67e8f9 0%, #06b6d4 100%)' },
+      { id: 'crimson',   bg: 'linear-gradient(180deg, #ef4444 0%, #7f1d1d 100%)' },
+      { id: 'coral',     bg: 'linear-gradient(180deg, #fb923c 0%, #c2410c 100%)' },
+      { id: 'lime',      bg: 'linear-gradient(180deg, #bef264 0%, #4d7c0f 100%)' },
+      { id: 'peach',     bg: 'linear-gradient(180deg, #fda4af 0%, #e11d48 100%)' },
+      { id: 'teal',      bg: 'linear-gradient(180deg, #14b8a6 0%, #115e59 100%)' },
+      { id: 'lavender',  bg: 'linear-gradient(180deg, #e9d5ff 0%, #9333ea 100%)' },
+      { id: 'jasmine',   bg: 'linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%)' },
+      { id: 'gold_sun',  bg: 'linear-gradient(180deg, #fef08a 0%, #eab308 100%)' },
+      { id: 'plum',      bg: 'linear-gradient(180deg, #c026d3 0%, #4a044e 100%)' },
+      { id: 'mint',      bg: 'linear-gradient(180deg, #6ee7b7 0%, #059669 100%)' },
+      { id: 'cinnamon',  bg: 'linear-gradient(180deg, #b45309 0%, #451a03 100%)' },
+      { id: 'maroon',    bg: 'linear-gradient(180deg, #be123c 0%, #4c0519 100%)' },
+      { id: 'cobalt',    bg: 'linear-gradient(180deg, #38bdf8 0%, #0369a1 100%)' }
+    ];
+
+    const RANKS = [
+      "APPRENTICE NOTE",
+      "ESSENCE BLENDER",
+      "ROYAL ALCHEMIST",
+      "ATELIER ARTISAN",
+      "GRAND PERFUMER"
+    ];
+
+    const MAX_LEVEL = 100;
+
+    function getLevelReward(lvl) {
+      if (lvl <= 5) return 100;
+      if (lvl <= 10) return 200;
+      if (lvl <= 15) return 300;
+      if (lvl <= 24) return 400;
+      if (lvl <= 49) return 500;
+      if (lvl <= 74) return 750;
+      if (lvl < 100) return 1000;
+      return 2500;
+    }
+
+    function getBottleCapacity(lvl) {
+      if (lvl <= 7) return 4;
+      if (lvl <= 12) return 5;
+      return 6;
+    }
+
+    function getLevelConfig(lvl) {
+      const cap = getBottleCapacity(lvl);
+      if (lvl <= 3) return { colors: 4, empty: 2, capacity: cap };
+      if (lvl < 15) {
+        const step = Math.floor((lvl - 1) / 3);
+        const colors = Math.min(Math.max(4 + step, cap), 8);
+        return { colors, empty: 2, capacity: cap };
+      }
+      if (lvl < 25) {
+        return { colors: 10, empty: 2, capacity: cap };
+      }
+      const emptyCount = (lvl % 2 === 0) ? 4 : 3;
+      return { colors: 18 - emptyCount, empty: emptyCount, capacity: cap };
+    }
+
+    function getSavedMax() {
+      try {
+        const val = parseInt(localStorage.getItem('aromamix_locked_level_v2'));
+        return isNaN(val) ? 1 : Math.min(Math.max(val, 1), MAX_LEVEL);
+      } catch (e) { return 1; }
+    }
+
+    function getSavedCoins() {
+      try {
+        const val = parseInt(localStorage.getItem('aromamix_locked_coins_v2'));
+        return isNaN(val) ? 100 : val;
+      } catch (e) { return 100; }
+    }
+
+    function getSavedSound() {
+      try { return localStorage.getItem('aromamix_sound') !== 'false'; }
+      catch (e) { return true; }
+    }
+
+    let state = {
+      level: 1,
+      maxUnlocked: getSavedMax(),
+      coins: getSavedCoins(),
+      sound: getSavedSound()
+    };
+
+    let currentCapacity = 4;
+    let bottles = [];
+    let history = [];
+    let selectedIdx = null;
+    let undosLeft = 5;
+    let freeBottlesLeft = 1;
+    function getFreeBottlesCount(lvl) {
+      if (lvl <= 9) return 1;
+      if (lvl <= 15) return 2;
+      if (lvl <= 24) return 3;
+      return 4;
+    }
+    let refreshOffset = 0;
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.14, delay = 0) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) {}
+    }
+
+    function playSelectSound() { playTone(520, 'sine', 0.1); }
+    function playPourSound() {
+      playTone(440, 'triangle', 0.12, 0);
+      playTone(580, 'triangle', 0.14, 0.06);
+    }
+    function playErrorSound() { playTone(180, 'sawtooth', 0.15); }
+    function playWinSound() {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, 'sine', 0.25, i * 0.09));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastMsg');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function initSparkles() {
+      const container = document.getElementById('sparkles');
+      const starColors = [
+        { color: '#ffe094', glow: '0 0 6px #ffb703, 0 0 12px #ffe094' },
+        { color: '#ff5ea8', glow: '0 0 6px #ff2a85, 0 0 12px #ff85bc' },
+        { color: '#38f2ff', glow: '0 0 6px #00d4ff, 0 0 12px #7df9ff' },
+        { color: '#4ade80', glow: '0 0 6px #22c55e, 0 0 12px #86efac' },
+        { color: '#d8b4fe', glow: '0 0 6px #a855f7, 0 0 12px #e9d5ff' },
+        { color: '#fb923c', glow: '0 0 6px #f97316, 0 0 12px #fdba74' },
+        { color: '#ffffff', glow: '0 0 6px #ffffff, 0 0 10px #e0f2fe' }
+      ];
+
+      const totalStars = 75;
+      for (let i = 0; i < totalStars; i++) {
+        const s = document.createElement('div');
+        const isDiamond = i % 3 === 0;
+        s.className = isDiamond ? 'sparkle diamond' : 'sparkle';
+
+        const palette = starColors[i % starColors.length];
+        const size = isDiamond ? (3 + Math.random() * 2.5) : (1.5 + Math.random() * 1.7);
+
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.background = palette.color;
+        s.style.boxShadow = palette.glow;
+        s.style.left = (Math.random() * 98) + '%';
+
+        if (i < totalStars * 0.65) {
+          s.style.top = (52 + Math.random() * 46) + '%';
+        } else {
+          s.style.top = (4 + Math.random() * 48) + '%';
+        }
+
+        s.style.animationDuration = (3 + Math.random() * 4) + 's';
+        s.style.animationDelay = (Math.random() * 5) + 's';
+        container.appendChild(s);
+      }
+    }
+
+    function mulberry32(seed) {
+      return function() {
+        let t = seed += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function generateLevel(lvl) {
+      const cfg = getLevelConfig(lvl);
+      const totalColors = cfg.colors;
+      const cap = cfg.capacity;
+      const rand = mulberry32(lvl * 7919 + 1337 + refreshOffset * 101);
+
+      const startOffset = (lvl <= 3 && refreshOffset === 0) ? 0 : (lvl * 7 + refreshOffset * 3) % OILS.length;
+      const stride = (lvl <= 3 && refreshOffset === 0) ? 1 : [1, 3, 7, 9, 11, 13, 17, 19][(lvl + refreshOffset) % 8];
+      let activeColors = [];
+      for (let c = 0; c < totalColors; c++) {
+        activeColors.push((startOffset + c * stride) % OILS.length);
+      }
+
+      let filled = Array.from({ length: totalColors }, () => []);
+
+      for (let layer = 0; layer < cap; layer++) {
+        let layerColors = activeColors.slice();
+        for (let i = layerColors.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [layerColors[i], layerColors[j]] = [layerColors[j], layerColors[i]];
+        }
+
+        for (let b = 0; b < totalColors; b++) {
+          if (filled[b].includes(layerColors[b])) {
+            for (let swapB = 0; swapB < totalColors; swapB++) {
+              if (!filled[b].includes(layerColors[swapB]) && !filled[swapB].includes(layerColors[b])) {
+                [layerColors[b], layerColors[swapB]] = [layerColors[swapB], layerColors[b]];
+                break;
+              }
+            }
+          }
+        }
+
+        for (let b = 0; b < totalColors; b++) {
+          filled[b].push(layerColors[b]);
+        }
+      }
+
+      const extraScrambles = Math.floor(lvl / 4) + (lvl >= 15 ? Math.floor((lvl - 14) / 2) : 0);
+      for (let s = 0; s < extraScrambles; s++) {
+        const b1 = Math.floor(rand() * totalColors);
+        const b2 = (b1 + 1 + Math.floor(rand() * (totalColors - 1))) % totalColors;
+        const l1 = Math.floor(rand() * cap);
+        const l2 = Math.floor(rand() * cap);
+        const c1 = filled[b1][l1];
+        const c2 = filled[b2][l2];
+        if (!filled[b1].includes(c2) && !filled[b2].includes(c1)) {
+          filled[b1][l1] = c2;
+          filled[b2][l2] = c1;
+        }
+      }
+
+      if (lvl >= 15) {
+        for (let b = 0; b < totalColors; b++) {
+          const topColor = filled[b][cap - 1];
+          const hasDuplicateTop = filled.some((other, idx) => idx !== b && other[cap - 1] === topColor);
+          if (hasDuplicateTop) {
+            const swapLayer = Math.floor(rand() * (cap - 1));
+            const tmp = filled[b][cap - 1];
+            filled[b][cap - 1] = filled[b][swapLayer];
+            filled[b][swapLayer] = tmp;
+          }
+        }
+      }
+
+      if (lvl >= 25 && totalColors + cfg.empty === 18) {
+        const patterns3Empty = [
+          [5, 11, 17],
+          [0, 6, 12],
+          [2, 9, 14],
+          [3, 8, 15],
+          [1, 10, 13],
+          [4, 7, 16]
+        ];
+        const patterns4Empty = [
+          [2, 3, 14, 15],
+          [0, 5, 12, 17],
+          [1, 4, 13, 16],
+          [6, 8, 9, 11],
+          [2, 7, 10, 15],
+          [0, 9, 11, 14]
+        ];
+        const emptySlots = cfg.empty === 4
+          ? patterns4Empty[(lvl + refreshOffset) % patterns4Empty.length]
+          : patterns3Empty[(lvl + refreshOffset) % patterns3Empty.length];
+
+        let board = [];
+        let fIdx = 0;
+        for (let slot = 0; slot < 18; slot++) {
+          if (emptySlots.includes(slot)) {
+            board.push([]);
+          } else {
+            board.push(filled[fIdx++]);
+          }
+        }
+        return board;
+      }
+
+      if (lvl >= 15 && totalColors === 10 && cfg.empty === 2) {
+        const emptyPatterns = [
+          [5, 11],
+          [0, 6],
+          [2, 9],
+          [3, 8],
+          [1, 10],
+          [4, 7],
+          [2, 3],
+          [8, 9],
+          [0, 11],
+          [5, 6]
+        ];
+        const pattern = emptyPatterns[(lvl + refreshOffset) % emptyPatterns.length];
+        let board = [];
+        let fIdx = 0;
+        for (let slot = 0; slot < 12; slot++) {
+          if (slot === pattern[0] || slot === pattern[1]) {
+            board.push([]);
+          } else {
+            board.push(filled[fIdx++]);
+          }
+        }
+        return board;
+      }
+
+      let board = filled.slice();
+      for (let e = 0; e < cfg.empty; e++) {
+        board.push([]);
+      }
+      return board;
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('aromamix_locked_level_v2', state.maxUnlocked);
+        localStorage.setItem('aromamix_locked_coins_v2', state.coins);
+        localStorage.setItem('aromamix_sound', state.sound);
+      } catch (e) {}
+    }
+
+    function updateHeaderUI() {
+      document.getElementById('levelDisplay').textContent = `LEVEL ${state.level} / ${MAX_LEVEL}`;
+      document.getElementById('coinDisplay').textContent = state.coins;
+      document.getElementById('undoBadge').textContent = undosLeft;
+      const rankIndex = Math.min(Math.floor((state.level - 1) / 20), RANKS.length - 1);
+      document.getElementById('rankDisplay').textContent = RANKS[rankIndex];
+
+      const prevBtn = document.getElementById('prevLvlBtn');
+      if (state.level > 1) prevBtn.classList.remove('disabled');
+      else prevBtn.classList.add('disabled');
+
+      const fwdBtn = document.getElementById('fwdLvlBtn');
+      if (state.level < state.maxUnlocked) fwdBtn.classList.remove('disabled');
+      else fwdBtn.classList.add('disabled');
+
+      const addBadge = document.getElementById('addBadge');
+      if (freeBottlesLeft > 0) {
+        addBadge.textContent = freeBottlesLeft > 1 ? `FREE ×${freeBottlesLeft}` : 'FREE';
+        addBadge.classList.add('free');
+      } else {
+        addBadge.textContent = 'MAX';
+        addBadge.classList.remove('free');
+      }
+
+      const soundIcon = document.getElementById('soundIcon');
+      if (state.sound) {
+        soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
+      } else {
+        soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+      }
+    }
+
+    function isBottleCompleted(b) {
+      return b.length === currentCapacity && b.every(c => c === b[0]);
+    }
+
+    function renderBottles() {
+      const grid = document.getElementById('bottlesGrid');
+      grid.innerHTML = '';
+      grid.className = 'bottles-grid';
+      if (bottles.length >= 6) grid.classList.add('compact');
+      if (currentCapacity === 5) grid.classList.add('cap-5');
+      if (currentCapacity === 6) grid.classList.add('cap-6');
+      if (bottles.length >= 12) grid.classList.add('grid-6-col');
+      if (bottles.length >= 18) grid.classList.add('rows-3');
+
+      const layerHeightPct = (100 / currentCapacity).toFixed(3) + '%';
+
+      bottles.forEach((b, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'bottle-wrap';
+        if (selectedIdx === idx) wrap.classList.add('selected');
+        if (isBottleCompleted(b)) wrap.classList.add('completed');
+
+        const cap = document.createElement('div');
+        cap.className = 'bottle-cap';
+
+        const neck = document.createElement('div');
+        neck.className = 'bottle-neck';
+
+        const body = document.createElement('div');
+        body.className = 'bottle-body';
+
+        b.forEach(colorIdx => {
+          const layer = document.createElement('div');
+          layer.className = 'liquid-layer';
+          layer.style.height = layerHeightPct;
+          layer.style.background = OILS[colorIdx].bg;
+          body.appendChild(layer);
+        });
+
+        const base = document.createElement('div');
+        base.className = 'bottle-base';
+
+        wrap.appendChild(cap);
+        wrap.appendChild(neck);
+        wrap.appendChild(body);
+        wrap.appendChild(base);
+
+        wrap.addEventListener('click', () => handleBottleTap(idx, wrap));
+        grid.appendChild(wrap);
+      });
+    }
+
+    function handleBottleTap(idx, element) {
+      if (selectedIdx === null) {
+        if (bottles[idx].length === 0 || isBottleCompleted(bottles[idx])) {
+          playErrorSound();
+          element.classList.add('shake');
+          setTimeout(() => element.classList.remove('shake'), 260);
+          return;
+        }
+        selectedIdx = idx;
+        playSelectSound();
+        renderBottles();
+        return;
+      }
+
+      if (selectedIdx === idx) {
+        selectedIdx = null;
+        playSelectSound();
+        renderBottles();
+        return;
+      }
+
+      const source = bottles[selectedIdx];
+      const target = bottles[idx];
+      const movingColor = source[source.length - 1];
+
+      const canPour =
+        target.length < currentCapacity &&
+        (target.length === 0 || target[target.length - 1] === movingColor);
+
+      if (!canPour) {
+        playErrorSound();
+        element.classList.add('shake');
+        setTimeout(() => element.classList.remove('shake'), 260);
+        selectedIdx = null;
+        renderBottles();
+        return;
+      }
+
+      history.push(JSON.parse(JSON.stringify(bottles)));
+
+      while (
+        source.length > 0 &&
+        source[source.length - 1] === movingColor &&
+        target.length < currentCapacity
+      ) {
+        target.push(source.pop());
+      }
+
+      playPourSound();
+      selectedIdx = null;
+      renderBottles();
+      checkWinCondition();
+    }
+
+    function hasAnyValidMove() {
+      for (let s = 0; s < bottles.length; s++) {
+        const src = bottles[s];
+        if (src.length === 0 || isBottleCompleted(src)) continue;
+        const topColor = src[src.length - 1];
+        for (let t = 0; t < bottles.length; t++) {
+          if (s === t) continue;
+          const tgt = bottles[t];
+          if (tgt.length < currentCapacity && (tgt.length === 0 || tgt[tgt.length - 1] === topColor)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function checkWinCondition() {
+      const won = bottles.every(b => b.length === 0 || isBottleCompleted(b));
+      if (won) {
+        playWinSound();
+        const reward = getLevelReward(state.level);
+        state.coins += reward;
+        if (state.level < MAX_LEVEL && state.level + 1 > state.maxUnlocked) {
+          state.maxUnlocked = state.level + 1;
+        }
+        saveProgress();
+        updateHeaderUI();
+
+        setTimeout(() => {
+          const titleEl = document.getElementById('winTitle');
+          const subEl = document.getElementById('winSubText');
+          const btnEl = document.getElementById('nextLevelBtn');
+          document.getElementById('winRewardText').textContent = `+${reward} Royal Coins`;
+
+          if (state.level >= MAX_LEVEL) {
+            titleEl.textContent = '100 Levels Mastered!';
+            subEl.textContent = 'Congratulations Grand Perfumer! You have conquered all 100 Royal Levels.';
+            btnEl.textContent = 'REPLAY FROM LEVEL 1';
+          } else {
+            titleEl.textContent = 'Royal Blend Complete!';
+            subEl.textContent = `Level ${state.level} of ${MAX_LEVEL} mastered with pure royal harmony.`;
+            btnEl.textContent = 'NEXT LEVEL';
+          }
+          document.getElementById('winModal').classList.add('active');
+        }, 420);
+      } else if (!hasAnyValidMove() && freeBottlesLeft === 0) {
+        showToast('No valid moves left — tap Refresh or Undo');
+      }
+    }
+
+    function startLevel(lvl) {
+      const safeLvl = Math.min(Math.max(lvl, 1), MAX_LEVEL);
+      state.level = safeLvl;
+      currentCapacity = getBottleCapacity(safeLvl);
+      bottles = generateLevel(safeLvl);
+      history = [];
+      selectedIdx = null;
+      undosLeft = 5;
+      freeBottlesLeft = getFreeBottlesCount(safeLvl);
+      updateHeaderUI();
+      renderBottles();
+    }
+
+    document.getElementById('prevLvlBtn').addEventListener('click', () => {
+      if (state.level > 1) {
+        playSelectSound();
+        startLevel(state.level - 1);
+      }
+    });
+
+    document.getElementById('fwdLvlBtn').addEventListener('click', () => {
+      if (state.level < state.maxUnlocked) {
+        playSelectSound();
+        startLevel(state.level + 1);
+      }
+    });
+
+    document.getElementById('levelDisplay').addEventListener('click', () => {
+      document.getElementById('maxUnlockedTxt').textContent = state.maxUnlocked;
+      const grid = document.getElementById('levelGridPicker');
+      grid.innerHTML = '';
+      for (let i = 1; i <= MAX_LEVEL; i++) {
+        const cell = document.createElement('button');
+        cell.textContent = i;
+        if (i === state.level) cell.className = 'lvl-cell current';
+        else if (i <= state.maxUnlocked) cell.className = 'lvl-cell';
+        else cell.className = 'lvl-cell locked';
+
+        cell.addEventListener('click', () => {
+          if (i <= state.maxUnlocked) {
+            document.getElementById('levelPickerModal').classList.remove('active');
+            playSelectSound();
+            startLevel(i);
+          }
+        });
+        grid.appendChild(cell);
+      }
+      document.getElementById('levelPickerModal').classList.add('active');
+    });
+
+    document.getElementById('closePickerBtn').addEventListener('click', () => {
+      document.getElementById('levelPickerModal').classList.remove('active');
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', () => {
+      state.sound = !state.sound;
+      saveProgress();
+      updateHeaderUI();
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      const btn = document.getElementById('restartBtn');
+      btn.classList.remove('spin-anim');
+      void btn.offsetWidth;
+      btn.classList.add('spin-anim');
+
+      refreshOffset++;
+      playSelectSound();
+      startLevel(1);
+      showToast(`Refreshed to Level 1 (Unlocked: 1–${state.maxUnlocked})`);
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (undosLeft <= 0) {
+        playErrorSound();
+        showToast('No undos left in this level');
+        return;
+      }
+      if (history.length === 0) {
+        playErrorSound();
+        showToast('No moves to undo yet');
+        return;
+      }
+      bottles = history.pop();
+      undosLeft--;
+      selectedIdx = null;
+      playSelectSound();
+      updateHeaderUI();
+      renderBottles();
+    });
+
+    document.getElementById('addBottleBtn').addEventListener('click', () => {
+      if (freeBottlesLeft > 0) {
+        freeBottlesLeft--;
+        bottles.push([]);
+        playPourSound();
+        updateHeaderUI();
+        renderBottles();
+      } else {
+        playErrorSound();
+        const maxAllowed = getFreeBottlesCount(state.level);
+        showToast(`Maximum ${maxAllowed} extra bottle${maxAllowed > 1 ? 's' : ''} allowed`);
+      }
+    });
+
+    document.getElementById('nextLevelBtn').addEventListener('click', () => {
+      document.getElementById('winModal').classList.remove('active');
+      if (state.level >= MAX_LEVEL) startLevel(1);
+      else startLevel(state.level + 1);
+    });
+
+    document.getElementById('atelierBtn').addEventListener('click', () => {
+      const rankIndex = Math.min(Math.floor((state.level - 1) / 20), RANKS.length - 1);
+      document.getElementById('modalRank').textContent = RANKS[rankIndex];
+      document.getElementById('modalSolved').textContent = `${state.maxUnlocked} / ${MAX_LEVEL}`;
+      document.getElementById('modalCap').textContent = currentCapacity;
+      document.getElementById('atelierModal').classList.add('active');
+    });
+
+    document.getElementById('closeAtelierBtn').addEventListener('click', () => {
+      document.getElementById('atelierModal').classList.remove('active');
+    });
+
+    initSparkles();
+    startLevel(1);
+  </script>
+</body>
+</html>
